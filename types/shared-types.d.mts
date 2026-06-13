@@ -22,6 +22,7 @@ export type OutputType =
   | "markdown"
   | "mermaid"
   | "d2"
+  | "yaml"
   | "null"
   // for plugins: string. TODO: research whether it's possible to
   // tie this down to the `^plugin:[^:]+-reporter-plugin.[cm]?js$` regex
