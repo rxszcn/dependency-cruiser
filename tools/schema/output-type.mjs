@@ -6,6 +6,7 @@ export default {
           type: "string",
           enum: [
             "json",
+            "yaml",
             "html",
             "dot",
             "ddot",

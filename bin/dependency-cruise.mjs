@@ -30,7 +30,7 @@ try {
     )
     .option(
       "-T, --output-type <type>",
-      "output type; e.g. err, err-html, dot, ddot, archi, flat, d2, mermaid, text or json",
+      "output type; e.g. err, err-html, dot, ddot, archi, flat, d2, mermaid, text, json or yaml",
       "err",
     )
     .option("-m, --metrics", "calculate stability metrics", false)

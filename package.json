@@ -228,7 +228,8 @@
     "safe-regex": "2.1.1",
     "semver": "7.8.1",
     "tsconfig-paths-webpack-plugin": "4.2.0",
-    "watskeburt": "5.0.3"
+    "watskeburt": "5.0.3",
+    "yaml": "2.9.0"
   },
   "devDependencies": {
     "@babel/core": "7.29.7",
@@ -277,7 +278,8 @@
     "dependencies": {
       "rechoir": "extracting webpack resolve configs; it's what webpack itself uses. version is synched with that in webpack",
       "interpret": "extracting webpack resolve configs; it's what webpack itself uses. version is synched with that in webpack",
-      "ignore": "to ignore files in .gitignore (both in the git based caching and in init-config"
+      "ignore": "to ignore files in .gitignore (both in the git based caching and in init-config",
+      "yaml": "serializing cruise results in the yaml reporter (src/report/yaml.mjs); a battle-tested stringifier that correctly escapes all YAML edge cases so we don't have to hand-roll one"
     },
     "overrides": {
       "baseline-browser-mapping": "Without this override this transitive dependency will start rudely printing that it is outdated in the middle of our tests (for reading babel configurations, go figure)",

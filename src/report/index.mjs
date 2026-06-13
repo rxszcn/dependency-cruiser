@@ -24,6 +24,7 @@ const TYPE2MODULE = new Map([
   ["teamcity", "./teamcity.mjs"],
   ["text", "./text.mjs"],
   ["x-dot-webpage", "./dot-webpage/dot-module.mjs"],
+  ["yaml", "./yaml.mjs"],
 ]);
 
 /**

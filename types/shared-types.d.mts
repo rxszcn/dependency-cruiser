@@ -4,6 +4,7 @@ export type ModuleSystemType = "cjs" | "amd" | "es6" | "tsd";
 // cruise options, dependency-cruiser
 export type OutputType =
   | "json"
+  | "yaml"
   | "html"
   | "dot"
   | "cdot"
