@@ -21,4 +21,36 @@ describe("[I] report/csv reporter", () => {
     deepEqual(normalizeNewline(lReturnValue.output), elementFixture);
     equal(lReturnValue.exitCode, 0);
   });
+
+  it("defaults to a comma delimiter and a header when passed an empty options object", () => {
+    const lReturnValue = render(deps, {});
+
+    deepEqual(normalizeNewline(lReturnValue.output), elementFixture);
+    equal(lReturnValue.exitCode, 0);
+  });
+
+  it("uses the passed delimiter to separate columns", () => {
+    const lReturnValue = render(deps, { delimiter: ";" });
+
+    equal(normalizeNewline(lReturnValue.output), elementFixture.replace(/,/g, ";"));
+    equal(lReturnValue.exitCode, 0);
+  });
+
+  it("omits the header row when showHeader is false", () => {
+    const lReturnValue = render(deps, { showHeader: false });
+    const lWithoutHeader = elementFixture.slice(elementFixture.indexOf("\n") + 1);
+
+    equal(normalizeNewline(lReturnValue.output), lWithoutHeader);
+    equal(lReturnValue.exitCode, 0);
+  });
+
+  it("honours delimiter and showHeader at the same time", () => {
+    const lReturnValue = render(deps, { delimiter: ";", showHeader: false });
+    const lExpected = elementFixture
+      .slice(elementFixture.indexOf("\n") + 1)
+      .replace(/,/g, ";");
+
+    equal(normalizeNewline(lReturnValue.output), lExpected);
+    equal(lReturnValue.exitCode, 0);
+  });
 });

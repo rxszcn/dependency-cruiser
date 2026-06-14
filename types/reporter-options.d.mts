@@ -15,6 +15,10 @@ export interface IReporterOptions {
    */
   archi?: IDotReporterOptions;
   /**
+   * Options to tweak the output of the csv reporter
+   */
+  csv?: ICsvReporterOptions;
+  /**
    * Options to tweak the output of the dot reporter
    */
   dot?: IDotReporterOptions;
@@ -75,6 +79,18 @@ export interface IAnonReporterOptions {
    * Read more in https://github.com/sverweij/dependency-cruiser/blob/main/doc/cli.md#anon---obfuscated-json",
    */
   wordlist?: string[];
+}
+
+export interface ICsvReporterOptions {
+  /**
+   * The character to use to separate columns. Defaults to a comma (',').
+   */
+  delimiter?: string;
+  /**
+   * Whether or not to print a header row (with the module names) at the top of
+   * the output. Defaults to true.
+   */
+  showHeader?: boolean;
 }
 
 export interface IDotReporterOptions {

@@ -1,25 +1,42 @@
 import { EOL } from "node:os";
 import dependencyToIncidenceTransformer from "./utl/dependency-to-incidence-transformer.mjs";
 
-function renderHeader(pModules) {
-  return pModules.map((pModule) => `"${pModule.source}"`).join(",");
+const DEFAULT_OPTIONS = {
+  delimiter: ",",
+  showHeader: true,
+};
+
+function renderHeader(pModules, pDelimiter) {
+  return pModules.map((pModule) => `"${pModule.source}"`).join(pDelimiter);
 }
 
-function mapIncidences(pIncidences) {
-  return pIncidences.map((pIncidence) => `"${pIncidence.incidence}"`).join(",");
+function mapIncidences(pIncidences, pDelimiter) {
+  return pIncidences
+    .map((pIncidence) => `"${pIncidence.incidence}"`)
+    .join(pDelimiter);
 }
 
-function renderBody(pModules) {
+function renderBody(pModules, pDelimiter) {
   return pModules
     .map(
       (pModule) =>
-        `"${pModule.source}",${mapIncidences(pModule.incidences)},""`,
+        `"${pModule.source}"${pDelimiter}${mapIncidences(pModule.incidences, pDelimiter)}${pDelimiter}""`,
     )
     .join(EOL);
 }
 
-function report(pModules) {
-  return `"",${renderHeader(pModules)},""${EOL}${renderBody(pModules)}${EOL}`;
+/**
+ * @param {any[]} pModules
+ * @param {import("../../types/reporter-options.mjs").ICsvReporterOptions} pOptions
+ * @returns {string}
+ */
+function report(pModules, pOptions) {
+  const lOptions = { ...DEFAULT_OPTIONS, ...(pOptions || {}) };
+  const lHeader = lOptions.showHeader
+    ? `""${lOptions.delimiter}${renderHeader(pModules, lOptions.delimiter)}${lOptions.delimiter}""${EOL}`
+    : "";
+
+  return `${lHeader}${renderBody(pModules, lOptions.delimiter)}${EOL}`;
 }
 
 /**
@@ -27,11 +44,13 @@ function report(pModules) {
  *
  * @param {import("../../types/cruise-result.mjs").ICruiseResult} pResults -
  * the output of a dependency-cruise adhering to ../../schema/cruise-result.schema.json
+ * @param {import("../../types/reporter-options.mjs").ICsvReporterOptions} pOptions -
+ * options to tweak the output (column delimiter, whether to show the header row)
  * @returns {import("../../types/dependency-cruiser.js").IReporterOutput}
  */
-export default function csv(pResults) {
+export default function csv(pResults, pOptions) {
   return {
-    output: report(dependencyToIncidenceTransformer(pResults.modules)),
+    output: report(dependencyToIncidenceTransformer(pResults.modules), pOptions),
     exitCode: 0,
   };
 }
