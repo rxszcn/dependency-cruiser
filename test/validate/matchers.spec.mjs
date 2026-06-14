@@ -1,5 +1,9 @@
 import { deepEqual } from "node:assert/strict";
-import { matchesAncestor } from "#validate/matchers.mjs";
+import {
+  matchesAncestor,
+  matchesToVia,
+  matchesToViaOnly,
+} from "#validate/matchers.mjs";
 
 function doMagic(pFrom, pTo, pToProperties = {}) {
   return matchesAncestor(
@@ -75,6 +79,144 @@ describe("[U] validate/matchers - matchesAncestor", () => {
       doMagic(
         "src/report/dot-webpage/dot-module.mjs",
         "src/report/dot/dot-module.mjs",
+      ),
+      false,
+    );
+  });
+});
+
+describe("[U] validate/matchers - matchesToVia with path and pathNot", () => {
+  const lRule = {
+    from: {},
+    to: {
+      via: {
+        path: "^src/shared",
+        pathNot: "^src/shared/legacy",
+      },
+    },
+  };
+
+  it("returns true when some via node matches path and not all via nodes match pathNot", () => {
+    deepEqual(
+      matchesToVia(
+        lRule,
+        {
+          cycle: [{ name: "src/shared/a" }, { name: "src/other/b" }],
+        },
+        [],
+      ),
+      true,
+    );
+  });
+
+  it("returns false when all via nodes match pathNot even though some match path", () => {
+    deepEqual(
+      matchesToVia(
+        lRule,
+        {
+          cycle: [
+            { name: "src/shared/legacy/a" },
+            { name: "src/shared/legacy/b" },
+          ],
+        },
+        [],
+      ),
+      false,
+    );
+  });
+
+  it("returns false when no via node matches path even though pathNot is satisfied", () => {
+    deepEqual(
+      matchesToVia(
+        lRule,
+        {
+          cycle: [{ name: "src/other/a" }, { name: "src/other/b" }],
+        },
+        [],
+      ),
+      false,
+    );
+  });
+
+  it("returns true when cycle has a mix: some match path, at least one does not match pathNot", () => {
+    deepEqual(
+      matchesToVia(
+        lRule,
+        {
+          cycle: [
+            { name: "src/shared/utils" },
+            { name: "src/shared/legacy/old" },
+            { name: "src/helpers" },
+          ],
+        },
+        [],
+      ),
+      true,
+    );
+  });
+});
+
+describe("[U] validate/matchers - matchesToViaOnly with path and pathNot", () => {
+  const lRule = {
+    from: {},
+    to: {
+      viaOnly: {
+        path: "^src/shared",
+        pathNot: "^src/shared/legacy",
+      },
+    },
+  };
+
+  it("returns true when every via node matches path and no via node matches pathNot", () => {
+    deepEqual(
+      matchesToViaOnly(
+        lRule,
+        {
+          cycle: [{ name: "src/shared/a" }, { name: "src/shared/b" }],
+        },
+        [],
+      ),
+      true,
+    );
+  });
+
+  it("returns false when every via node matches path but some via node also matches pathNot", () => {
+    deepEqual(
+      matchesToViaOnly(
+        lRule,
+        {
+          cycle: [{ name: "src/shared/legacy/a" }, { name: "src/shared/b" }],
+        },
+        [],
+      ),
+      false,
+    );
+  });
+
+  it("returns false when no via node matches path even though pathNot is satisfied", () => {
+    deepEqual(
+      matchesToViaOnly(
+        lRule,
+        {
+          cycle: [{ name: "src/other/a" }],
+        },
+        [],
+      ),
+      false,
+    );
+  });
+
+  it("returns false when all via nodes match both path and pathNot", () => {
+    deepEqual(
+      matchesToViaOnly(
+        lRule,
+        {
+          cycle: [
+            { name: "src/shared/legacy/x" },
+            { name: "src/shared/legacy/y" },
+          ],
+        },
+        [],
       ),
       false,
     );

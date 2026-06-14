@@ -135,7 +135,7 @@ export function matchesToVia(pRule, pDependency, pGroups) {
       );
     }
     if (pRule.to.via.pathNot) {
-      lReturnValue = !pDependency.cycle.every(({ name }) =>
+      lReturnValue &&= !pDependency.cycle.every(({ name }) =>
         getCachedRegExp(
           replaceGroupPlaceholders(pRule.to.via.pathNot, pGroups),
         ).test(name),
@@ -170,7 +170,7 @@ export function matchesToViaOnly(pRule, pDependency, pGroups) {
       );
     }
     if (pRule.to.viaOnly.pathNot) {
-      lReturnValue = !pDependency.cycle.some(({ name }) =>
+      lReturnValue &&= !pDependency.cycle.some(({ name }) =>
         getCachedRegExp(
           replaceGroupPlaceholders(pRule.to.viaOnly.pathNot, pGroups),
         ).test(name),
