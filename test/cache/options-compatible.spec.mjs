@@ -179,8 +179,8 @@ describe("[U] cache/options-compatible - metricsIsCompatible", () => {
     equal(metricsIsCompatible(), true);
   });
 
-  it("is compatible when the old results have metrics and the new options don't", () => {
-    equal(metricsIsCompatible(true, false), true);
+  it("is _not_ compatible when the old results have metrics and the new options don't", () => {
+    equal(metricsIsCompatible(true, false), false);
   });
 
   it("is compatible when the old results have metrics and the new options also do", () => {
@@ -351,6 +351,16 @@ describe("[U] cache/options-compatible - optionsAreCompatible", () => {
         },
       ),
       true,
+    );
+  });
+
+  it("options are not compatible when the old options had metrics and the new ones don't", () => {
+    equal(
+      optionsAreCompatible(
+        { args: "aap", metrics: true, cache: true },
+        { args: "aap", metrics: false, cache: true },
+      ),
+      false,
     );
   });
 });

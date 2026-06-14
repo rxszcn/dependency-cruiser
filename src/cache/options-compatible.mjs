@@ -24,7 +24,7 @@ export function limitIsCompatible(pExistingLimit, pNewLimit) {
 }
 
 export function metricsIsCompatible(pExistingMetrics, pNewMetrics) {
-  return pExistingMetrics || pExistingMetrics === pNewMetrics;
+  return pExistingMetrics === pNewMetrics;
 }
 
 export function cacheOptionIsCompatible(pExistingCacheOption, pNewCacheOption) {
