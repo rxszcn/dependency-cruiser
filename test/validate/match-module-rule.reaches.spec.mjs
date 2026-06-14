@@ -12,6 +12,16 @@ const ANY_REACHES_IN_ALLOWED = {
   from: {},
   to: { reachable: true },
 };
+const REACHES_WITH_GROUP = {
+  name: "with-group",
+  from: { path: "^src/([^/]+)/" },
+  to: { reachable: true, path: "^src/$1/" },
+};
+const REACHES_WITH_GROUP_PATH_NOT = {
+  name: "with-group-path-not",
+  from: { path: "^src/([^/]+)/" },
+  to: { reachable: true, pathNot: "^src/$1/" },
+};
 
 describe("[I] validate/match-module-rule - reaches", () => {
   it("rule without reachable attribute doesn't match modules with a reaches (implicit)", () => {
@@ -54,6 +64,48 @@ describe("[I] validate/match-module-rule - reaches", () => {
         ],
       }),
       true,
+    );
+  });
+  it("substitutes capture groups from the rule's from.path into to.path before matching", () => {
+    equal(
+      matchesReachesRule(REACHES_WITH_GROUP, {
+        source: "src/foo/index.js",
+        reaches: [
+          {
+            modules: [{ source: "src/foo/bar.js" }],
+            asDefinedInRule: "with-group",
+          },
+        ],
+      }),
+      true,
+    );
+  });
+  it("does not match when the reached module falls outside the captured group in to.path", () => {
+    equal(
+      matchesReachesRule(REACHES_WITH_GROUP, {
+        source: "src/foo/index.js",
+        reaches: [
+          {
+            modules: [{ source: "src/qux/bar.js" }],
+            asDefinedInRule: "with-group",
+          },
+        ],
+      }),
+      false,
+    );
+  });
+  it("substitutes capture groups into to.pathNot before matching", () => {
+    equal(
+      matchesReachesRule(REACHES_WITH_GROUP_PATH_NOT, {
+        source: "src/foo/index.js",
+        reaches: [
+          {
+            modules: [{ source: "src/foo/bar.js" }],
+            asDefinedInRule: "with-group-path-not",
+          },
+        ],
+      }),
+      false,
     );
   });
 });
