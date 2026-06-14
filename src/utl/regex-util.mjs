@@ -69,9 +69,12 @@ export function extractGroups(pFromRestriction, pActualPath) {
  * groups from pExtractedgroups
  */
 export function replaceGroupPlaceholders(pString, pExtractedGroups) {
-  return pExtractedGroups.reduce(
-    (pAll, pThis, pIndex) =>
-      pAll.replaceAll(new RegExp(`\\$${pIndex}`, "g"), pThis),
-    pString,
-  );
+  return pExtractedGroups
+    .map((pValue, pIndex) => ({ pValue, pIndex }))
+    .sort((pA, pB) => pB.pIndex - pA.pIndex)
+    .reduce(
+      (pAll, { pValue, pIndex }) =>
+        pAll.replaceAll(new RegExp(`\\$${pIndex}`, "g"), pValue),
+      pString,
+    );
 }
