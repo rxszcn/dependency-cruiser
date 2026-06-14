@@ -69,9 +69,8 @@ export function extractGroups(pFromRestriction, pActualPath) {
  * groups from pExtractedgroups
  */
 export function replaceGroupPlaceholders(pString, pExtractedGroups) {
-  return pExtractedGroups.reduce(
-    (pAll, pThis, pIndex) =>
-      pAll.replaceAll(new RegExp(`\\$${pIndex}`, "g"), pThis),
-    pString,
-  );
+  return pString.replace(/\$(\d+)/g, (pMatch, pDigits) => {
+    const lIndex = Number(pDigits);
+    return lIndex < pExtractedGroups.length ? pExtractedGroups[lIndex] : pMatch;
+  });
 }

@@ -40,4 +40,26 @@ describe("[U] utl/regex-util", () => {
       "start|part",
     );
   });
+
+  it("replaceGroupPlaceholders - correctly replaces two-digit placeholders ($10+) without bleeding into single-digit ones", () => {
+    const lGroups = [
+      "WHOLE",
+      "one",
+      "two",
+      "three",
+      "four",
+      "five",
+      "six",
+      "seven",
+      "eight",
+      "nine",
+      "ten",
+      "eleven",
+      "twelve",
+    ];
+    equal(
+      replaceGroupPlaceholders("$1/$9/$10/$11/$12", lGroups),
+      "one/nine/ten/eleven/twelve",
+    );
+  });
 });
