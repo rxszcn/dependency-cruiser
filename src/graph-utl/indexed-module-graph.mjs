@@ -71,10 +71,14 @@ export default class IndexedModuleGraph {
     const lModule = this.#indexedGraph.get(pName);
 
     if (lModule && (!pMaxDepth || pDepth <= pMaxDepth)) {
-      let lDependents = lModule.dependents || [];
+      // modules carry their dependents as an array of (resolved) name strings,
+      // folders as an array of { name } objects - normalize to name strings so
+      // the traversal below works for both
+      let lDependents = (lModule.dependents || []).map((pDependent) =>
+        typeof pDependent === "string" ? pDependent : pDependent.name,
+      );
       const lVisited = pVisited.add(pName);
 
-      // @TODO this works for modules, but not for folders yet
       if (lDependents.length > 0) {
         for (const lDependent of lDependents) {
           // eslint-disable-next-line max-depth

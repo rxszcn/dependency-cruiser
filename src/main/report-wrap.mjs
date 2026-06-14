@@ -19,6 +19,11 @@ import { bus } from "#utl/bus.mjs";
  */
 function reSummarizeResults(pResult, pFormatOptions) {
   let lModules = applyFilters(pResult.modules, pFormatOptions);
+  // folders identify themselves (and reference each other) by 'name' rather
+  // than 'source'/'resolved', so they need the same filters applied with that
+  // attribute - otherwise the folder violations in the summary stay full while
+  // the module violations are filtered
+  const lFolders = applyFilters(pResult.folders ?? [], pFormatOptions, "name");
 
   if (Object.hasOwn(pFormatOptions, "collapse")) {
     lModules = consolidateToPattern(lModules, pFormatOptions.collapse)
@@ -36,8 +41,7 @@ function reSummarizeResults(pResult, pFormatOptions) {
           ...pFormatOptions,
         },
         (pResult.summary.optionsUsed.args || "").split(" "),
-        // TODO: apply filters to the folders too
-        pResult.folders,
+        lFolders,
       ),
     },
     modules: lModules,

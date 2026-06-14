@@ -5,9 +5,15 @@ export function filenameMatchesPattern(pFullPathToFile, pPattern) {
 }
 
 export function moduleMatchesFilter(pModule, pFilter) {
-  return filenameMatchesPattern(pModule.source, pFilter.path);
+  // modules identify themselves with 'source', folders with 'name'
+  return filenameMatchesPattern(pModule.source ?? pModule.name, pFilter.path);
 }
 
 export function dependencyMatchesFilter(pDependency, pFilter) {
-  return filenameMatchesPattern(pDependency.resolved, pFilter.path);
+  // module dependencies refer to their target with 'resolved', folder
+  // dependencies with 'name'
+  return filenameMatchesPattern(
+    pDependency.resolved ?? pDependency.name,
+    pFilter.path,
+  );
 }

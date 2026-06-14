@@ -196,3 +196,141 @@ describe("[U] graph-utl/filter-bank - exclude, includeOnly, reaches, highlight",
     );
   });
 });
+
+describe("[U] graph-utl/filter-bank - folders", () => {
+  // folders identify themselves with 'name' (not 'source') and reference each
+  // other with 'name' (not 'resolved'), and carry their dependents as { name }
+  // objects (modules use plain strings). Passing "name" as the source attribute
+  // makes all five filters operate on folders.
+  //
+  //   src/main      -> src/graph-utl, src/report, src/extra
+  //   src/report    -> src/graph-utl, src/utl
+  //   src/graph-utl -> src/utl
+  //   src/utl       -> (none)
+  //   src/extra     -> (none)
+  const FOLDERS = [
+    {
+      name: "src/main",
+      dependents: [],
+      dependencies: [
+        { name: "src/graph-utl" },
+        { name: "src/report" },
+        { name: "src/extra" },
+      ],
+    },
+    {
+      name: "src/graph-utl",
+      dependents: [{ name: "src/main" }, { name: "src/report" }],
+      dependencies: [{ name: "src/utl" }],
+    },
+    {
+      name: "src/report",
+      dependents: [{ name: "src/main" }],
+      dependencies: [{ name: "src/graph-utl" }, { name: "src/utl" }],
+    },
+    {
+      name: "src/utl",
+      dependents: [{ name: "src/graph-utl" }, { name: "src/report" }],
+      dependencies: [],
+    },
+    {
+      name: "src/extra",
+      dependents: [{ name: "src/main" }],
+      dependencies: [],
+    },
+  ];
+
+  const names = (pFolders) => pFolders.map((pFolder) => pFolder.name).sort();
+  const depNames = (pFolders, pName) =>
+    pFolders
+      .find((pFolder) => pFolder.name === pName)
+      .dependencies.map((pDependency) => pDependency.name)
+      .sort();
+  const flag = (pFolders, pName, pAttribute) =>
+    pFolders.find((pFolder) => pFolder.name === pName)[pAttribute];
+
+  it("exclude: drops matching folders and their inbound edges", () => {
+    const lResult = applyFilters(
+      FOLDERS,
+      { exclude: { path: "^src/utl$" } },
+      "name",
+    );
+
+    deepEqual(names(lResult), [
+      "src/extra",
+      "src/graph-utl",
+      "src/main",
+      "src/report",
+    ]);
+    deepEqual(depNames(lResult, "src/graph-utl"), []);
+    deepEqual(depNames(lResult, "src/report"), ["src/graph-utl"]);
+  });
+
+  it("includeOnly: keeps matching folders and prunes their deps to matching", () => {
+    const lResult = applyFilters(
+      FOLDERS,
+      { includeOnly: { path: "^src/(graph-utl|report)" } },
+      "name",
+    );
+
+    deepEqual(names(lResult), ["src/graph-utl", "src/report"]);
+    deepEqual(depNames(lResult, "src/graph-utl"), []);
+    deepEqual(depNames(lResult, "src/report"), ["src/graph-utl"]);
+  });
+
+  it("highlight: tags matching folders with matchesHighlight (keeps all)", () => {
+    const lResult = applyFilters(
+      FOLDERS,
+      { highlight: { path: "^src/utl$" } },
+      "name",
+    );
+
+    deepEqual(names(lResult), [
+      "src/extra",
+      "src/graph-utl",
+      "src/main",
+      "src/report",
+      "src/utl",
+    ]);
+    deepEqual(flag(lResult, "src/utl", "matchesHighlight"), true);
+    deepEqual(flag(lResult, "src/main", "matchesHighlight"), false);
+  });
+
+  it("focus: keeps the focused folder plus its direct dependents & dependencies", () => {
+    const lResult = applyFilters(
+      FOLDERS,
+      { focus: { path: "^src/graph-utl$" } },
+      "name",
+    );
+
+    deepEqual(names(lResult), [
+      "src/graph-utl",
+      "src/main",
+      "src/report",
+      "src/utl",
+    ]);
+    deepEqual(flag(lResult, "src/graph-utl", "matchesFocus"), true);
+    deepEqual(flag(lResult, "src/main", "matchesFocus"), false);
+    // the edge to src/extra (out of focus) is scrubbed
+    deepEqual(depNames(lResult, "src/main"), ["src/graph-utl", "src/report"]);
+  });
+
+  it("reaches: keeps every folder that transitively depends on the target", () => {
+    const lResult = applyFilters(
+      FOLDERS,
+      { reaches: { path: "^src/utl$" } },
+      "name",
+    );
+
+    deepEqual(names(lResult), [
+      "src/graph-utl",
+      "src/main",
+      "src/report",
+      "src/utl",
+    ]);
+    deepEqual(flag(lResult, "src/utl", "matchesReaches"), true);
+    deepEqual(flag(lResult, "src/graph-utl", "matchesReaches"), false);
+    // src/extra does not reach src/utl, so main's edge to it is dropped
+    deepEqual(depNames(lResult, "src/main"), ["src/graph-utl", "src/report"]);
+  });
+});

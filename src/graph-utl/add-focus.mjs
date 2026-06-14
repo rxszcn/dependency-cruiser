@@ -5,18 +5,18 @@ function getFocusModules(pModules, pFilter) {
   return pModules.filter((pModule) => moduleMatchesFilter(pModule, pFilter));
 }
 
-function tag(pModuleNamesSet) {
+function tag(pNodeNamesSet) {
   return (pModule) => ({
     ...pModule,
-    matchesFocus: pModuleNamesSet.has(pModule.source),
+    matchesFocus: pNodeNamesSet.has(pModule.source ?? pModule.name),
   });
 }
 
-function scrub(pModuleNamesSet) {
+function scrub(pNodeNamesSet) {
   return (pModule) => ({
     ...pModule,
-    dependencies: pModule.dependencies.filter(({ resolved }) =>
-      pModuleNamesSet.has(resolved),
+    dependencies: pModule.dependencies.filter((pDependency) =>
+      pNodeNamesSet.has(pDependency.resolved ?? pDependency.name),
     ),
   });
 }
@@ -25,16 +25,18 @@ function scrub(pModuleNamesSet) {
  *
  * @param {import("../../types/dependency-cruiser.js").IModule[]} pModules
  * @param {import("../../types/strict-filter-types.js").IStrictFocusType} pFilter
+ * @param {string} pSourceAttribute - the attribute identifying a node ("source"
+ *                  for modules, "name" for folders)
  * @returns
  */
-export default function addFocus(pModules, pFilter) {
+export default function addFocus(pModules, pFilter, pSourceAttribute = "source") {
   if (pFilter?.path) {
     const lDepth = typeof pFilter.depth === "undefined" ? 1 : pFilter.depth;
     const lFocusedModuleNames = getFocusModules(pModules, pFilter).map(
-      ({ source }) => source,
+      (pModule) => pModule.source ?? pModule.name,
     );
     let lReachableModuleNamesArray = [];
-    let lIndexedModules = new IndexedModuleGraph(pModules);
+    let lIndexedModules = new IndexedModuleGraph(pModules, pSourceAttribute);
 
     for (const lFocusedModule of lFocusedModuleNames) {
       lReachableModuleNamesArray = lReachableModuleNamesArray
@@ -50,7 +52,9 @@ export default function addFocus(pModules, pFilter) {
     const lReachableModuleNamesSet = new Set(lReachableModuleNamesArray);
 
     return pModules
-      .filter(({ source }) => lReachableModuleNamesSet.has(source))
+      .filter((pModule) =>
+        lReachableModuleNamesSet.has(pModule.source ?? pModule.name),
+      )
       .map(scrub(lReachableModuleNamesSet))
       .map(tag(lFocusedModuleNamesSet));
   }

@@ -40,21 +40,23 @@ function exclude(pModules, pExcludeFilter) {
  *
  * @param {IModule[]} pModules
  * @param {IStrictReachesType} pReachesFilter
+ * @param {string} pSourceAttribute - the attribute identifying a node ("source"
+ *                  for modules, "name" for folders)
  * @returns {IModule[]}
  */
-function filterReaches(pModules, pReachesFilter) {
+function filterReaches(pModules, pReachesFilter, pSourceAttribute = "source") {
   // TODO: optimize - avoid re-indexing for each reaches filter
   /** @type {Set<string>} */
   const lModuleNamesToReach = new Set();
   for (const lModule of pModules) {
     if (moduleMatchesFilter(lModule, pReachesFilter)) {
-      lModuleNamesToReach.add(lModule.source);
+      lModuleNamesToReach.add(lModule.source ?? lModule.name);
     }
   }
 
   /** @type {Set<string>} */
   const lReachingModules = new Set();
-  const lIndexedModules = new IndexedModuleGraph(pModules);
+  const lIndexedModules = new IndexedModuleGraph(pModules, pSourceAttribute);
 
   for (const lModuleToReach of lModuleNamesToReach) {
     for (const lDependent of lIndexedModules.findTransitiveDependents(
@@ -65,12 +67,12 @@ function filterReaches(pModules, pReachesFilter) {
   }
 
   return pModules
-    .filter(({ source }) => lReachingModules.has(source))
+    .filter((pModule) => lReachingModules.has(pModule.source ?? pModule.name))
     .map((pModule) => ({
       ...pModule,
-      matchesReaches: lModuleNamesToReach.has(pModule.source),
-      dependencies: pModule.dependencies.filter(({ resolved }) =>
-        lReachingModules.has(resolved),
+      matchesReaches: lModuleNamesToReach.has(pModule.source ?? pModule.name),
+      dependencies: pModule.dependencies.filter((pDependency) =>
+        lReachingModules.has(pDependency.resolved ?? pDependency.name),
       ),
     }));
 }
@@ -82,7 +84,14 @@ function tagHighlight(pModules, pHighlightFilter) {
   }));
 }
 
-export function applyFilters(pModules, pFilters) {
+/**
+ * @param {IModule[]} pModules - the modules or folders to filter
+ * @param {object} pFilters - the filters to apply
+ * @param {string} pSourceAttribute - the attribute identifying a node ("source"
+ *                  for modules, "name" for folders)
+ * @returns {IModule[]}
+ */
+export function applyFilters(pModules, pFilters, pSourceAttribute = "source") {
   if (pFilters) {
     let lReturnValue = structuredClone(pModules);
 
@@ -93,10 +102,14 @@ export function applyFilters(pModules, pFilters) {
       lReturnValue = includeOnly(lReturnValue, pFilters.includeOnly);
     }
     if (pFilters.focus) {
-      lReturnValue = addFocus(lReturnValue, pFilters.focus);
+      lReturnValue = addFocus(lReturnValue, pFilters.focus, pSourceAttribute);
     }
     if (pFilters.reaches) {
-      lReturnValue = filterReaches(lReturnValue, pFilters.reaches);
+      lReturnValue = filterReaches(
+        lReturnValue,
+        pFilters.reaches,
+        pSourceAttribute,
+      );
     }
     if (pFilters.highlight) {
       lReturnValue = tagHighlight(lReturnValue, pFilters.highlight);
