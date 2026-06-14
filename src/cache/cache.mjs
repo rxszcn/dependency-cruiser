@@ -9,6 +9,7 @@ import {
 import { optionsAreCompatible } from "./options-compatible.mjs";
 import MetadataStrategy from "./metadata-strategy.mjs";
 import ContentStrategy from "./content-strategy.mjs";
+import { clearCache } from "./helpers.mjs";
 import { scannableExtensions } from "#extract/transpile/meta.mjs";
 import { bus } from "#utl/bus.mjs";
 
@@ -85,7 +86,7 @@ export default class Cache {
       ));
     this.#revisionData.cacheFormatVersion = CACHE_FORMAT_VERSION;
     bus.debug("cache: compare");
-    return (
+    const lCanServeFromCache =
       this.cacheFormatVersionCompatible(pCachedCruiseResult) &&
       this.#cacheStrategy.revisionDataEqual(
         pCachedCruiseResult.revisionData,
@@ -94,8 +95,15 @@ export default class Cache {
       optionsAreCompatible(
         pCachedCruiseResult.summary.optionsUsed,
         pCruiseOptions,
-      )
-    );
+      );
+
+    if (lCanServeFromCache) {
+      // when we serve from cache the cruise ends here (write() won't be
+      // called afterwards), so release the file hash cache now
+      clearCache();
+    }
+
+    return lCanServeFromCache;
   }
 
   /**
@@ -158,5 +166,9 @@ export default class Cache {
     // relying on writeFile defaults to 'do the right thing' (i.e. utf8
     // when the payload is a string; raw buffer otherwise)
     await writeFile(join(pCacheFolder, CACHE_FILE_NAME), lPayload);
+
+    // a write marks the end of a cruise that didn't serve from cache; release
+    // the file hash cache so it doesn't grow unbounded across repeated cruises
+    clearCache();
   }
 }

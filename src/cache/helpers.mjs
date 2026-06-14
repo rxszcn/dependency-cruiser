@@ -19,9 +19,10 @@ function hash(pString) {
   return createHash("sha1").update(pString).digest("base64");
 }
 
-// We should clear this cache when we're done with it (typically: after a cruise
-// is done). Not a big issue for cli use, though, might become one for repeated
-// runs in a long running process (e.g. when used as a library).
+// This cache should be cleared when we're done with it (typically: after a
+// cruise is done) - use clearCache() for that. Not a big issue for cli use,
+// though, might become one for repeated runs in a long running process (e.g.
+// when used as a library).
 /** @type {Map<string, string>} */
 const HASHES_CACHE = new Map();
 
@@ -42,6 +43,17 @@ export function getFileHashSync(pFileName) {
   }
   HASHES_CACHE.set(pFileName, lHashedFileName);
   return lHashedFileName;
+}
+
+/**
+ * Empties the module-level file hash cache. Call this when a cruise has
+ * finished so the cache doesn't grow unbounded across repeated cruises within
+ * the same process (e.g. when dependency-cruiser is used as a library).
+ *
+ * @returns {void}
+ */
+export function clearCache() {
+  HASHES_CACHE.clear();
 }
 
 /**
