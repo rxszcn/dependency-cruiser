@@ -13,6 +13,8 @@ export default {
       additionalProperties: false,
       properties: {
         anon: { $ref: "#/definitions/AnonReporterOptionsType" },
+        baseline: { $ref: "#/definitions/BaselineReporterOptionsType" },
+        json: { $ref: "#/definitions/JSONReporterOptionsType" },
         archi: { $ref: "#/definitions/DotReporterOptionsType" },
         dot: { $ref: "#/definitions/DotReporterOptionsType" },
         ddot: { $ref: "#/definitions/DotReporterOptionsType" },
@@ -43,6 +45,34 @@ export default {
           items: {
             type: "string",
           },
+        },
+      },
+    },
+    JSONReporterOptionsType: {
+      type: "object",
+      description: "Options to tweak the output of the json reporter",
+      additionalProperties: false,
+      properties: {
+        indent: {
+          type: "integer",
+          description:
+            "The number of spaces to indent the JSON output with. Pass 0 to " +
+            "get compact output without any whitespace or newlines (handy " +
+            "when piping the output to other tools). Defaults to 2.",
+        },
+      },
+    },
+    BaselineReporterOptionsType: {
+      type: "object",
+      description: "Options to tweak the output of the baseline reporter",
+      additionalProperties: false,
+      properties: {
+        indent: {
+          type: "integer",
+          description:
+            "The number of spaces to indent the JSON output with. Pass 0 to " +
+            "get compact output without any whitespace or newlines (handy " +
+            "when piping the output to other tools). Defaults to 2.",
         },
       },
     },

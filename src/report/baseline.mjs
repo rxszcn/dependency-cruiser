@@ -7,18 +7,16 @@ const EOL = "\n";
  * @param {import('../../types/dependency-cruiser').ICruiseResult} pCruiseResult -
  *      the output of a dependency-cruise adhering to dependency-cruiser's
  *      cruise result schema
+ * @param {import('../../types/reporter-options').IBaselineReporterOptions} pReporterOptions
  * @return {import('../../types/dependency-cruiser').IReporterOutput} -
  *      output: some stats on modules and dependencies in json format
  *      exitCode: 0
  */
-export default function baseline(pCruiseResult) {
+export default function baseline(pCruiseResult, pReporterOptions) {
+  const lIndent = pReporterOptions?.indent ?? DEFAULT_JSON_INDENT;
   return {
     output:
-      JSON.stringify(
-        pCruiseResult.summary.violations,
-        null,
-        DEFAULT_JSON_INDENT,
-      ) + EOL,
+      JSON.stringify(pCruiseResult.summary.violations, null, lIndent) + EOL,
     exitCode: 0,
   };
 }

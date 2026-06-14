@@ -27,4 +27,31 @@ describe("[I] report/baseline", () => {
     equal(lResult.exitCode, 0);
     ajv.validate(baselineSchema, JSON.parse(lResult.output));
   });
+
+  it("renders with a two space indent by default", () => {
+    const lInput = requireJSON("./__mocks__/dc-result-with-violations.json");
+    const lResult = baseline(lInput);
+
+    equal(
+      lResult.output,
+      `${JSON.stringify(lInput.summary.violations, null, 2)}\n`,
+    );
+  });
+
+  it("renders compact output (no whitespace) when indent is 0", () => {
+    const lInput = requireJSON("./__mocks__/dc-result-with-violations.json");
+    const lResult = baseline(lInput, { indent: 0 });
+
+    equal(lResult.output, `${JSON.stringify(lInput.summary.violations)}\n`);
+  });
+
+  it("renders with a custom indent when one is passed", () => {
+    const lInput = requireJSON("./__mocks__/dc-result-with-violations.json");
+    const lResult = baseline(lInput, { indent: 4 });
+
+    equal(
+      lResult.output,
+      `${JSON.stringify(lInput.summary.violations, null, 4)}\n`,
+    );
+  });
 });

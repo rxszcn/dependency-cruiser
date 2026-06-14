@@ -11,6 +11,14 @@ export interface IReporterOptions {
    */
   anon?: IAnonReporterOptions;
   /**
+   * Options to tweak the output of the baseline reporter
+   */
+  baseline?: IBaselineReporterOptions;
+  /**
+   * Options to tweak the output of the json reporter
+   */
+  json?: IJSONReporterOptions;
+  /**
    * Options to tweak the output of the archi/ cdot reporter
    */
   archi?: IDotReporterOptions;
@@ -75,6 +83,24 @@ export interface IAnonReporterOptions {
    * Read more in https://github.com/sverweij/dependency-cruiser/blob/main/doc/cli.md#anon---obfuscated-json",
    */
   wordlist?: string[];
+}
+
+export interface IJSONReporterOptions {
+  /**
+   * The number of spaces to indent the JSON output with. Pass 0 to get
+   * compact output without any whitespace or newlines (handy when piping
+   * the output to other tools). Defaults to 2.
+   */
+  indent?: number;
+}
+
+export interface IBaselineReporterOptions {
+  /**
+   * The number of spaces to indent the JSON output with. Pass 0 to get
+   * compact output without any whitespace or newlines (handy when piping
+   * the output to other tools). Defaults to 2.
+   */
+  indent?: number;
 }
 
 export interface IDotReporterOptions {
