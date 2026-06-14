@@ -179,15 +179,23 @@ describe("[U] cache/options-compatible - metricsIsCompatible", () => {
     equal(metricsIsCompatible(), true);
   });
 
-  it("is compatible when the old results have metrics and the new options don't", () => {
-    equal(metricsIsCompatible(true, false), true);
+  it("is not compatible when the old results have metrics and the new options don't", () => {
+    equal(metricsIsCompatible(true, false), false);
+  });
+
+  it("is not compatible when the old results have metrics and the new options have none (undefined)", () => {
+    equal(
+      // eslint-disable-next-line no-undefined
+      metricsIsCompatible(true, undefined),
+      false,
+    );
   });
 
   it("is compatible when the old results have metrics and the new options also do", () => {
     equal(metricsIsCompatible(true, true), true);
   });
-  it("is not compatible when the old results don't have metrics and the new options  do", () => {
-    equal(metricsIsCompatible(false, true), false);
+  it("is compatible when the old results don't have metrics and the new options do", () => {
+    equal(metricsIsCompatible(false, true), true);
   });
   it("is compatible when the old results don't have metrics and the new options don't either", () => {
     equal(metricsIsCompatible(false, false), true);
@@ -351,6 +359,27 @@ describe("[U] cache/options-compatible - optionsAreCompatible", () => {
         },
       ),
       true,
+    );
+  });
+
+  it("options are not compatible when the old cruise had metrics but the new one doesn't", () => {
+    equal(
+      optionsAreCompatible(
+        {
+          args: "src",
+          rulesFile: ".dependency-cruiser.cjs",
+          tsPreCompilationDeps: false,
+          metrics: true,
+          cache: true,
+        },
+        {
+          args: "src",
+          rulesFile: ".dependency-cruiser.cjs",
+          tsPreCompilationDeps: false,
+          cache: true,
+        },
+      ),
+      false,
     );
   });
 });
