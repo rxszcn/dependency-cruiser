@@ -55,6 +55,10 @@ export interface IReporterOptions {
    * Options that influence rendition of the text reporter
    */
   text?: ITextReporterOptions;
+  /**
+   * Options that influence rendition of the csv reporter
+   */
+  csv?: ICSVReporterOptions;
 }
 
 export interface IReporterFiltersType {
@@ -265,6 +269,20 @@ export interface ITextReporterOptions {
    * command line option (/ general option). Defaults to false
    */
   highlightFocused?: boolean;
+}
+
+export interface ICSVReporterOptions {
+  /**
+   * The string to use as the field separator in the CSV output.
+   * Defaults to a comma (','). Use e.g. a semicolon (';') for
+   * locales that use the comma as decimal separator.
+   */
+  separator?: string;
+  /**
+   * Whether or not to include a header row with module names.
+   * Defaults to true.
+   */
+  includeHeader?: boolean;
 }
 
 export type MetricsOrderByType =

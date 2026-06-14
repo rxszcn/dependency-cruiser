@@ -21,6 +21,7 @@ export default {
         metrics: { $ref: "#/definitions/MetricsReporterOptionsType" },
         mermaid: { $ref: "#/definitions/MermaidReporterOptionsType" },
         text: { $ref: "#/definitions/TextReporterOptionsType" },
+        csv: { $ref: "#/definitions/CSVReporterOptionsType" },
         err: { $ref: "#/definitions/ErrorReporterOptionsType" },
         "err-long": { $ref: "#/definitions/ErrorReporterOptionsType" },
         "err-html": { $ref: "#/definitions/ErrorReporterOptionsType" },
@@ -201,6 +202,26 @@ export default {
           type: "boolean",
           description:
             "Whether or not to compresses the output text. Defaults to true.",
+        },
+      },
+    },
+    CSVReporterOptionsType: {
+      type: "object",
+      description: "Options that influence rendition of the csv reporter",
+      additionalProperties: false,
+      properties: {
+        separator: {
+          type: "string",
+          description:
+            "The string to use as the field separator in the CSV output. " +
+            "Defaults to a comma (','). Use e.g. a semicolon (';') for " +
+            "locales that use the comma as decimal separator.",
+        },
+        includeHeader: {
+          type: "boolean",
+          description:
+            "Whether or not to include a header row with module names. " +
+            "Defaults to true.",
         },
       },
     },
