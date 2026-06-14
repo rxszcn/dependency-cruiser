@@ -25,6 +25,10 @@ function hash(pString) {
 /** @type {Map<string, string>} */
 const HASHES_CACHE = new Map();
 
+export function clearCache() {
+  HASHES_CACHE.clear();
+}
+
 /**
  * @param {string} pFileName
  * @returns {string}

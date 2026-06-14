@@ -7,6 +7,7 @@ import {
   constants as zlibConstants,
 } from "node:zlib";
 import { optionsAreCompatible } from "./options-compatible.mjs";
+import { clearCache as clearHelpersCache } from "./helpers.mjs";
 import MetadataStrategy from "./metadata-strategy.mjs";
 import ContentStrategy from "./content-strategy.mjs";
 import { scannableExtensions } from "#extract/transpile/meta.mjs";
@@ -158,5 +159,6 @@ export default class Cache {
     // relying on writeFile defaults to 'do the right thing' (i.e. utf8
     // when the payload is a string; raw buffer otherwise)
     await writeFile(join(pCacheFolder, CACHE_FILE_NAME), lPayload);
+    clearHelpersCache();
   }
 }
