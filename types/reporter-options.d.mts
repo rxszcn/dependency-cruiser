@@ -55,6 +55,14 @@ export interface IReporterOptions {
    * Options that influence rendition of the text reporter
    */
   text?: ITextReporterOptions;
+  /**
+   * Options that influence rendition of the json reporter
+   */
+  json?: IJSONReporterOptions;
+  /**
+   * Options that influence rendition of the baseline reporter
+   */
+  baseline?: IBaselineReporterOptions;
 }
 
 export interface IReporterFiltersType {
@@ -265,6 +273,24 @@ export interface ITextReporterOptions {
    * command line option (/ general option). Defaults to false
    */
   highlightFocused?: boolean;
+}
+
+export interface IJSONReporterOptions {
+  /**
+   * The indentation to use in the JSON output. Can be a number (spaces)
+   * or a string (e.g. "\t"). Pass 0 or "" for compact (no whitespace)
+   * output. Defaults to 2.
+   */
+  indent?: number | string;
+}
+
+export interface IBaselineReporterOptions {
+  /**
+   * The indentation to use in the JSON output. Can be a number (spaces)
+   * or a string (e.g. "\t"). Pass 0 or "" for compact (no whitespace)
+   * output. Defaults to 2.
+   */
+  indent?: number | string;
 }
 
 export type MetricsOrderByType =
