@@ -1,6 +1,9 @@
 import { getReporter } from "#report/index.mjs";
 import summarize from "#analyze/summarize/index.mjs";
-import { applyFilters } from "#graph-utl/filter-bank.mjs";
+import {
+  applyFilters,
+  applyFiltersToFolders,
+} from "#graph-utl/filter-bank.mjs";
 import consolidateToPattern from "#graph-utl/consolidate-to-pattern.mjs";
 import { compareModules } from "#graph-utl/compare.mjs";
 import stripSelfTransitions from "#graph-utl/strip-self-transitions.mjs";
@@ -19,6 +22,7 @@ import { bus } from "#utl/bus.mjs";
  */
 function reSummarizeResults(pResult, pFormatOptions) {
   let lModules = applyFilters(pResult.modules, pFormatOptions);
+  let lFolders = applyFiltersToFolders(pResult.folders, pFormatOptions);
 
   if (Object.hasOwn(pFormatOptions, "collapse")) {
     lModules = consolidateToPattern(lModules, pFormatOptions.collapse)
@@ -36,8 +40,7 @@ function reSummarizeResults(pResult, pFormatOptions) {
           ...pFormatOptions,
         },
         (pResult.summary.optionsUsed.args || "").split(" "),
-        // TODO: apply filters to the folders too
-        pResult.folders,
+        lFolders,
       ),
     },
     modules: lModules,

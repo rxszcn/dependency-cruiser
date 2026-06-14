@@ -74,13 +74,15 @@ export default class IndexedModuleGraph {
       let lDependents = lModule.dependents || [];
       const lVisited = pVisited.add(pName);
 
-      // @TODO this works for modules, but not for folders yet
       if (lDependents.length > 0) {
         for (const lDependent of lDependents) {
+          // folders have dependents as {name: string}[], modules as string[]
+          const lDependentName =
+            typeof lDependent === "string" ? lDependent : lDependent.name;
           // eslint-disable-next-line max-depth
-          if (!lVisited.has(lDependent)) {
+          if (!lVisited.has(lDependentName)) {
             this.findTransitiveDependents(
-              lDependent,
+              lDependentName,
               pMaxDepth,
               pDepth + 1,
               lVisited,

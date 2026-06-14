@@ -11,3 +11,11 @@ export function moduleMatchesFilter(pModule, pFilter) {
 export function dependencyMatchesFilter(pDependency, pFilter) {
   return filenameMatchesPattern(pDependency.resolved, pFilter.path);
 }
+
+export function folderMatchesFilter(pFolder, pFilter) {
+  return filenameMatchesPattern(pFolder.name, pFilter.path);
+}
+
+export function folderDependencyMatchesFilter(pDependency, pFilter) {
+  return filenameMatchesPattern(pDependency.name, pFilter.path);
+}
