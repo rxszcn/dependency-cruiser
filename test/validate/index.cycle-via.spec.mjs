@@ -462,3 +462,79 @@ describe("[I] validate/index dependency - cycle viaSomeNot (normalizes to via.pa
     );
   });
 });
+
+describe("[I] validate/index dependency - cycle via - with both path and pathNot", () => {
+  const lCycleViaPathAndPathNotRuleSet = parseRuleSet({
+    forbidden: [
+      {
+        from: {},
+        to: {
+          circular: true,
+          via: { path: "^src/shared/", pathNot: "^src/shared/legacy/" },
+        },
+      },
+    ],
+  });
+
+  it("does not flag when none of the vias is in the path (the path constraint is not ignored)", () => {
+    deepEqual(
+      validateDependency(
+        lCycleViaPathAndPathNotRuleSet,
+        { source: "src/main/a.js" },
+        {
+          resolved: "src/other/a.js",
+          circular: true,
+          cycle: ["src/other/a.js", "src/other/b.js", "src/main/a.js"].map(
+            stringToCycleEntry,
+          ),
+        },
+      ),
+      {
+        valid: true,
+      },
+    );
+  });
+
+  it("flags when at least one via is in the path and at least one is outside the pathNot", () => {
+    deepEqual(
+      validateDependency(
+        lCycleViaPathAndPathNotRuleSet,
+        { source: "src/main/a.js" },
+        {
+          resolved: "src/shared/util.js",
+          circular: true,
+          cycle: [
+            "src/shared/util.js",
+            "src/feature/x.js",
+            "src/main/a.js",
+          ].map(stringToCycleEntry),
+        },
+      ),
+      {
+        valid: false,
+        rules: [{ name: "unnamed", severity: "warn" }],
+      },
+    );
+  });
+
+  it("does not flag when all of the vias that are in the path are also in the pathNot", () => {
+    deepEqual(
+      validateDependency(
+        lCycleViaPathAndPathNotRuleSet,
+        { source: "src/main/a.js" },
+        {
+          resolved: "src/shared/legacy/a.js",
+          circular: true,
+          cycle: [
+            "src/shared/legacy/a.js",
+            "src/shared/legacy/b.js",
+            "src/shared/legacy/c.js",
+          ].map(stringToCycleEntry),
+        },
+      ),
+      {
+        valid: true,
+      },
+    );
+  });
+});

@@ -128,14 +128,14 @@ export function matchesToVia(pRule, pDependency, pGroups) {
   let lReturnValue = true;
   if (pRule.to.via && pDependency.cycle) {
     if (pRule.to.via.path) {
-      lReturnValue = pDependency.cycle.some(({ name }) =>
+      lReturnValue &&= pDependency.cycle.some(({ name }) =>
         getCachedRegExp(
           replaceGroupPlaceholders(pRule.to.via.path, pGroups),
         ).test(name),
       );
     }
     if (pRule.to.via.pathNot) {
-      lReturnValue = !pDependency.cycle.every(({ name }) =>
+      lReturnValue &&= !pDependency.cycle.every(({ name }) =>
         getCachedRegExp(
           replaceGroupPlaceholders(pRule.to.via.pathNot, pGroups),
         ).test(name),
@@ -163,14 +163,14 @@ export function matchesToViaOnly(pRule, pDependency, pGroups) {
   let lReturnValue = true;
   if (pRule.to.viaOnly && pDependency.cycle) {
     if (pRule.to.viaOnly.path) {
-      lReturnValue = pDependency.cycle.every(({ name }) =>
+      lReturnValue &&= pDependency.cycle.every(({ name }) =>
         getCachedRegExp(
           replaceGroupPlaceholders(pRule.to.viaOnly.path, pGroups),
         ).test(name),
       );
     }
     if (pRule.to.viaOnly.pathNot) {
-      lReturnValue = !pDependency.cycle.some(({ name }) =>
+      lReturnValue &&= !pDependency.cycle.some(({ name }) =>
         getCachedRegExp(
           replaceGroupPlaceholders(pRule.to.viaOnly.pathNot, pGroups),
         ).test(name),

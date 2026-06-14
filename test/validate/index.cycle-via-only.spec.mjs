@@ -420,3 +420,77 @@ describe("[I] validate/index dependency - cycle viaNot (which normalizes to viaO
     );
   });
 });
+
+describe("[I] validate/index dependency - cycle viaOnly - with both path and pathNot", () => {
+  const lCycleViaOnlyPathAndPathNotRuleSet = parseRuleSet({
+    forbidden: [
+      {
+        from: {},
+        to: {
+          circular: true,
+          viaOnly: { path: "^src/shared/", pathNot: "^src/shared/legacy/" },
+        },
+      },
+    ],
+  });
+
+  it("does not flag when not all of the vias are in the path (the path constraint is not ignored)", () => {
+    deepEqual(
+      validateDependency(
+        lCycleViaOnlyPathAndPathNotRuleSet,
+        { source: "src/main/a.js" },
+        {
+          resolved: "src/shared/a.js",
+          circular: true,
+          cycle: ["src/shared/a.js", "src/other/b.js", "src/main/c.js"].map(
+            stringToCycleEntry,
+          ),
+        },
+      ),
+      {
+        valid: true,
+      },
+    );
+  });
+
+  it("flags when all of the vias are in the path and none is in the pathNot", () => {
+    deepEqual(
+      validateDependency(
+        lCycleViaOnlyPathAndPathNotRuleSet,
+        { source: "src/main/a.js" },
+        {
+          resolved: "src/shared/a.js",
+          circular: true,
+          cycle: ["src/shared/a.js", "src/shared/b.js", "src/shared/c.js"].map(
+            stringToCycleEntry,
+          ),
+        },
+      ),
+      {
+        valid: false,
+        rules: [{ name: "unnamed", severity: "warn" }],
+      },
+    );
+  });
+
+  it("does not flag when all of the vias are in the path but one is in the pathNot", () => {
+    deepEqual(
+      validateDependency(
+        lCycleViaOnlyPathAndPathNotRuleSet,
+        { source: "src/main/a.js" },
+        {
+          resolved: "src/shared/a.js",
+          circular: true,
+          cycle: [
+            "src/shared/a.js",
+            "src/shared/legacy/b.js",
+            "src/shared/c.js",
+          ].map(stringToCycleEntry),
+        },
+      ),
+      {
+        valid: true,
+      },
+    );
+  });
+});
